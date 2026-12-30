@@ -26,7 +26,7 @@ The notebook uses the commonly used **Credit Card Fraud Detection** dataset, con
 
 The `V1`–`V28` variables are anonymized PCA-transformed features. The original dataset contains 492 fraud cases before the notebook removes 1,081 duplicate rows; after duplicate removal, the notebook reports 473 fraud cases and 283,253 legitimate transactions.
 
-The dataset is not included in this repository. Obtain it from an authorized source and review its terms before use. The notebook currently refers to a local Windows file path; update that path to your own dataset location before running it.
+The dataset is not included in this repository. Obtain it from an authorized source, review its terms, and place `creditcard.csv` at `data/creditcard.csv` before running the notebook.
 
 ## Machine-Learning Workflow
 
@@ -70,7 +70,7 @@ The previous deployment documentation records the following test metrics for the
 | Fraud-class F1-score | 0.8395 |
 | ROC-AUC | 0.8777 |
 
-**Metric interpretation:** The recorded ROC-AUC value was calculated from predicted class labels in the documented workflow, rather than predicted probabilities. This is not the standard probability-based ROC-AUC calculation and should not be compared directly with conventional ROC-AUC results. Recalculate it using `predict_proba()` and `roc_auc_score(y_test, model.predict_proba(X_test)[:, 1])` before presenting it as a standard ROC-AUC metric. The notebook's displayed default Random Forest results are also based on a 100-tree estimator, whereas the deployment artifact is documented as a 20-tree model; do not assume the two results are identical.
+**Metric interpretation:** The previously recorded ROC-AUC value (0.8777) was calculated from predicted class labels, not probability scores, so it is not a valid conventional ROC-AUC result. The notebook has now been corrected to calculate ROC-AUC from `predict_proba()` or `decision_function()` where available. Rerun the notebook to obtain updated, reproducible metrics for the 20-tree deployment Random Forest.
 
 ## Streamlit Application
 
@@ -179,9 +179,9 @@ pip install matplotlib seaborn imbalanced-learn xgboost
 
 ## Important Limitations and Improvements
 
-- **No dataset included:** The training CSV is not committed. Add a clear download/source reference and update the notebook's hard-coded local path.
-- **Reproducibility:** The notebook's model-saving cell currently appears incomplete (`joblib.dump()` has no arguments in the committed notebook). Verify and document the exact commands used to create the three deployment artifacts.
-- **Metric validation:** Recompute metrics for the exact 20-tree deployment artifact using a reproducible held-out test set. Use probability scores for standard ROC-AUC.
+- **No dataset included:** The training CSV is not committed. Place the source file at `data/creditcard.csv` before rerunning the notebook.
+- **Reproducibility:** The model-saving cells now write the Random Forest, scaler, and feature columns using the filenames expected by the Streamlit application. Rerun the notebook to regenerate the artifacts.
+- **Metric validation:** The notebook now uses continuous model scores for ROC-AUC; rerun it before publishing new performance figures.
 - **Class imbalance:** Accuracy alone can be misleading when fraud cases are rare. Prioritize precision, recall, F1, PR-AUC, confusion matrix, and the operational cost of false positives and false negatives.
 - **Input quality:** The app checks required columns and numeric values, but production use would need stronger validation of ranges, missing values, invalid amounts, and data provenance.
 - **Model drift and generalization:** Evaluate on later time periods and external data before drawing conclusions about real-world performance.
