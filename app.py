@@ -257,9 +257,12 @@ with batch_tab:
 
                 # The training notebook applied log1p to Amount.
                 if "Amount" in x.columns:
-                    x["Amount"] = np.log1p(
-                        pd.to_numeric(x["Amount"], errors="coerce")
-                    )
+                    amount_values = pd.to_numeric(x["Amount"], errors="coerce")
+                    if amount_values.isna().any():
+                        raise ValueError("Amount contains missing or non-numeric values.")
+                    if (amount_values < 0).any():
+                        raise ValueError("Amount cannot be negative before log1p transformation.")
+                    x["Amount"] = np.log1p(amount_values)
 
                 _, x_scaled, _ = prepare_input(x)
 
@@ -269,11 +272,13 @@ with batch_tab:
                 results = batch.copy()
                 results["Predicted_Class"] = pred
 
-                if proba is not None and 1 in model.classes_:
-                    fraud_idx = list(model.classes_).index(1)
-                    results["Fraud_Probability_%"] = np.round(
-                        proba[:, fraud_idx] * 100, 2
-                    )
+                if proba is not None:
+                    fraud_indices = [i for i, cls in enumerate(model.classes_) if str(cls).strip() == "1"]
+                    if fraud_indices:
+                        fraud_idx = fraud_indices[0]
+                        results["Fraud_Probability_%"] = np.round(
+                            proba[:, fraud_idx] * 100, 2
+                        )
 
                 st.success(f"Processed {len(results):,} transaction(s).")
                 st.dataframe(results, use_container_width=True)
