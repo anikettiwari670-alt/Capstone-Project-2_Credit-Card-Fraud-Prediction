@@ -64,6 +64,7 @@ except Exception as e:
 # Header
 # ------------------------------------------------------------
 st.title("💳 Credit Card Fraud Detection")
+st.info("Educational fraud-screening demonstration. Review flagged transactions using appropriate controls; this model should not be the sole basis for financial decisions.")
 st.caption(
     "Interactive machine-learning application for estimating whether a "
     "credit-card transaction is potentially fraudulent."
